@@ -4,11 +4,18 @@ const { getLiveDrops } = require("../live/liveDropsStore")
 
 function createCrashSocket(io) {
   let lastRoundId = null
+  let isCrashAvailable = true
+  let lastCrashErrorLogAt = 0
 
   async function emitCrashState() {
     try {
       const round = await syncCrashState()
       const state = buildCrashState(round)
+
+      if (!isCrashAvailable) {
+        console.info("Crash state recovered after database connection failure")
+        isCrashAvailable = true
+      }
 
       io.emit("crash:state", state)
 
@@ -21,7 +28,17 @@ function createCrashSocket(io) {
 
       return { round, state }
     } catch (error) {
-      console.error("EMIT CRASH STATE ERROR:", error)
+      if (isCrashAvailable) {
+        isCrashAvailable = false
+        io.emit("crash:unavailable", { reason: "backend_unavailable" })
+      }
+
+      // 120 ms rounds must not flood Render logs during a database outage.
+      const now = Date.now()
+      if (now - lastCrashErrorLogAt >= 30000) {
+        lastCrashErrorLogAt = now
+        console.error("EMIT CRASH STATE ERROR:", error)
+      }
       return null
     }
   }
