@@ -75,6 +75,7 @@ function createTelegramAuthMiddleware() {
 
     if (req.method === "OPTIONS") return next()
     if (req.path === "/") return next()
+    if (req.path === "/health") return next()
     if (req.path.startsWith("/telegram/")) return next()
     if (req.path === "/crash/live") return next()
 

@@ -1,0 +1,28 @@
+name: Backend checks
+
+on:
+  pull_request:
+    branches: [master]
+  push:
+    branches: [master, fix/crash-health-supabase-diagnostics]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://test:test@127.0.0.1:5432/ufomo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate backend JavaScript
+        run: |
+          find . -path ./node_modules -prune -o -name '*.js' -type f -print0 | xargs -0 -n 1 node --check
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate Prisma schema
+        run: npx prisma validate

@@ -2,6 +2,7 @@ const express = require("express")
 const cors = require("cors")
 const http = require("http")
 const { Server } = require("socket.io")
+const prisma = require("./lib/prisma")
 
 const userRoutes = require("./routes/userRoutes")
 const caseRoutes = require("./routes/caseRoutes")
@@ -45,6 +46,17 @@ const crashSocket = createCrashSocket(io)
 
 app.get("/", (req, res) => {
   res.send("Backend works")
+})
+
+// Render can monitor this endpoint. Never send DB connection details to clients.
+// A healthy HTTP process is not enough: Crash needs the PostgreSQL tables.
+app.get("/health", async (req, res) => {
+  try {
+    await prisma.crashRound.findFirst({ select: { id: true } })
+    res.status(200).json({ status: "ok", database: "connected", crash: "ready" })
+  } catch {
+    res.status(503).json({ status: "unavailable", database: "disconnected", crash: "unavailable" })
+  }
 })
 
 app.use(userRoutes)
