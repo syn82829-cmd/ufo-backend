@@ -1,6 +1,6 @@
 // Bonus terms are locked into newly created invoices so payment reconciliation
 // does not unexpectedly change when the promotional tiers change later.
-const STARS_DEPOSIT_MIN_AMOUNT = 250
+const STARS_DEPOSIT_MIN_AMOUNT = 15
 const STARS_DEPOSIT_MAX_AMOUNT = 5000
 
 const STARS_DEPOSIT_BONUS_TIERS = Object.freeze([
