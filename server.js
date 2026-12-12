@@ -18,7 +18,6 @@ const { createReferralRoutes } = require("./routes/referralRoutes")
 const { createTelegramAuthMiddleware } = require("./middleware/telegramAuth")
 
 const { initLiveDrops } = require("./live/liveDropsEmitter")
-const { scheduleFakeDrop } = require("./live/fakeDrops")
 
 const app = express()
 const server = http.createServer(app)
@@ -40,7 +39,6 @@ const io = new Server(server, {
 })
 
 initLiveDrops(io)
-scheduleFakeDrop()
 
 const crashSocket = createCrashSocket(io)
 

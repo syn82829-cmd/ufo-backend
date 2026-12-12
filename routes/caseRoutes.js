@@ -3,7 +3,13 @@ const prisma = require("../lib/prisma")
 const { casesData, pickWeightedDrop } = require("../data/casesData")
 const { emitLiveDrop } = require("../live/liveDropsEmitter")
 
+const { catalog } = require("../data/caseCatalog")
 const router = express.Router()
+
+router.get("/case/catalog", (_req, res) => {
+  res.set("Cache-Control", "no-cache")
+  res.json(catalog)
+})
 
 router.post("/case/open", async (req, res) => {
   try {
@@ -11,6 +17,12 @@ router.post("/case/open", async (req, res) => {
 
     if (!telegram_id || !caseId) {
       return res.status(400).json({ error: "telegram_id and caseId are required" })
+    }
+
+    // Old app versions do not send a version. Updated clients must see any
+    // price or contents change before they can confirm a new purchase.
+    if (req.body.catalogVersion != null && req.body.catalogVersion !== catalog.version) {
+      return res.status(409).json({ error: "catalog_changed" })
     }
 
     const caseConfig = casesData[caseId]
