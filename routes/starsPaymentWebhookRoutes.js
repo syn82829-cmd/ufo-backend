@@ -1,6 +1,9 @@
 const express = require("express")
 const prisma = require("../lib/prisma")
-const { getStarsDepositCredit } = require("../utils/starsDepositBonus")
+const {
+  getStarsDepositCredit,
+  getLegacyStarsDepositBonusPercent,
+} = require("../utils/starsDepositBonus")
 
 function createStarsPaymentWebhookRoutes() {
   const router = express.Router()
@@ -38,7 +41,24 @@ function createStarsPaymentWebhookRoutes() {
       const payloadParts = payload.split(":")
       const payloadTelegramId = payloadParts[1] ? String(payloadParts[1]) : null
       const targetTelegramId = payloadTelegramId || String(fromId)
-      const credit = getStarsDepositCredit(paidAmount)
+
+      // Old invoices have four fields and use the original promotion.
+      // New invoices carry the agreed bonus as field #5.
+      const billedAmount = Number(payloadParts[2])
+      if (Number.isSafeInteger(billedAmount) && billedAmount > 0 && billedAmount !== paidAmount) {
+        console.error("PAYMENT AMOUNT MISMATCH", { billedAmount, paidAmount })
+        return res.sendStatus(200)
+      }
+
+      const invoiceBonusPercent = payloadParts.length >= 5
+        ? Number(payloadParts[4])
+        : getLegacyStarsDepositBonusPercent(paidAmount)
+      if (!Number.isInteger(invoiceBonusPercent) ||
+          invoiceBonusPercent < 0 || invoiceBonusPercent > 100) {
+        console.error("INVALID STARS PAYMENT BONUS IN PAYLOAD", payload)
+        return res.sendStatus(200)
+      }
+      const credit = getStarsDepositCredit(paidAmount, invoiceBonusPercent)
 
       const user = await prisma.user.findUnique({
         where: { telegram_id: BigInt(targetTelegramId) },

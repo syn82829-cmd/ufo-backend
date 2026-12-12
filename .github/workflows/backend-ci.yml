@@ -24,5 +24,7 @@ jobs:
           find . -path ./node_modules -prune -o -name '*.js' -type f -print0 | xargs -0 -n 1 node --check
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Test deposit bonus accounting
+        run: node --test tests/starsDepositBonus.test.js
       - name: Validate Prisma schema
         run: npx prisma validate
