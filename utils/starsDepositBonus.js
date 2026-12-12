@@ -1,6 +1,7 @@
 // Bonus terms are locked into newly created invoices so payment reconciliation
 // does not unexpectedly change when the promotional tiers change later.
 const STARS_DEPOSIT_MIN_AMOUNT = 250
+const STARS_DEPOSIT_MAX_AMOUNT = 5000
 
 const STARS_DEPOSIT_BONUS_TIERS = Object.freeze([
   { minAmount: 5000, percent: 30 },
@@ -57,6 +58,7 @@ function getStarsDepositCredit(amount, invoiceBonusPercent = null) {
 
 module.exports = {
   STARS_DEPOSIT_MIN_AMOUNT,
+  STARS_DEPOSIT_MAX_AMOUNT,
   STARS_DEPOSIT_BONUS_TIERS,
   getStarsDepositBonusPercent,
   getLegacyStarsDepositBonusPercent,

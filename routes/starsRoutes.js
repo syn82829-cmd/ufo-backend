@@ -1,5 +1,5 @@
 const express = require("express")
-const { STARS_DEPOSIT_MIN_AMOUNT, getStarsDepositCredit } = require("../utils/starsDepositBonus")
+const { STARS_DEPOSIT_MIN_AMOUNT, STARS_DEPOSIT_MAX_AMOUNT, getStarsDepositCredit } = require("../utils/starsDepositBonus")
 
 function createStarsRoutes() {
   const router = express.Router()
@@ -27,9 +27,9 @@ function createStarsRoutes() {
       }
 
       const numericAmount = Math.floor(Number(amount))
-      if (!Number.isSafeInteger(numericAmount) || numericAmount < STARS_DEPOSIT_MIN_AMOUNT) {
+      if (!Number.isSafeInteger(numericAmount) || numericAmount < STARS_DEPOSIT_MIN_AMOUNT || numericAmount > STARS_DEPOSIT_MAX_AMOUNT) {
         return res.status(400).json({
-          error: `Minimum Stars deposit is ${STARS_DEPOSIT_MIN_AMOUNT}`,
+          error: `Stars deposit must be from ${STARS_DEPOSIT_MIN_AMOUNT} to ${STARS_DEPOSIT_MAX_AMOUNT}`,
         })
       }
 

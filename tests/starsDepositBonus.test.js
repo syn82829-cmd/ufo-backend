@@ -2,6 +2,7 @@ const test = require("node:test")
 const assert = require("node:assert/strict")
 const {
   STARS_DEPOSIT_MIN_AMOUNT,
+  STARS_DEPOSIT_MAX_AMOUNT,
   getStarsDepositBonusPercent,
   getLegacyStarsDepositBonusPercent,
   getStarsDepositCredit,
@@ -9,6 +10,7 @@ const {
 
 test("promoted tier thresholds are monotonic and give the expected Stars credit", () => {
   assert.equal(STARS_DEPOSIT_MIN_AMOUNT, 250)
+  assert.equal(STARS_DEPOSIT_MAX_AMOUNT, 5000)
   const expected = [
     [249, 0, 249],
     [250, 15, 287],
