@@ -280,11 +280,12 @@ function pickWeightedDrop(drops) {
   let roll = Math.random() * totalWeight
 
   for (const drop of drops) {
-    roll -= drop.chance || 0
-    if (roll <= 0) return drop
+    if (!(drop.chance > 0)) continue
+    roll -= drop.chance
+    if (roll < 0) return drop
   }
 
-  return drops[drops.length - 1] || null
+  return drops.findLast(drop => drop.chance > 0) || null
 }
 
 module.exports = {

@@ -8,7 +8,6 @@ function buildCaseCatalog(config) {
     id,
     price,
     drops: drops
-      .filter(drop => drop.chance > 0)
       .map(({ id, name, chance, png, lottie, priceStars, priceGems }) => ({
         id, name, chance, png, lottie, priceStars, priceGems,
       })),
