@@ -9,9 +9,11 @@ const {
 } = require("../utils/starsDepositBonus")
 
 test("promoted tier thresholds are monotonic and give the expected Stars credit", () => {
-  assert.equal(STARS_DEPOSIT_MIN_AMOUNT, 250)
+  assert.equal(STARS_DEPOSIT_MIN_AMOUNT, 15)
   assert.equal(STARS_DEPOSIT_MAX_AMOUNT, 5000)
   const expected = [
+    [15, 0, 15],
+    [100, 0, 100],
     [249, 0, 249],
     [250, 15, 287],
     [499, 15, 573],
