@@ -38,3 +38,28 @@ test("zero-weight items are visible but never picked, even at the boundary", () 
   }
   assert.equal(pickWeightedDrop([{ id: "not_eligible", chance: 0 }]), null)
 })
+
+
+test("every paid case contains the five shared gifts without duplicate IDs", () => {
+  const ids = ["diamond", "dring", "cup", "rock", "podarok"]
+  const source = casesData.spacetrash.drops
+  for (const item of Object.values(casesData)) {
+    for (const id of ids) {
+      const matches = item.drops.filter(d => d.id === id)
+      assert.equal(matches.length, 1, item.id + ":" + id)
+      const canonical = source.find(d => d.id === id)
+      for (const key of ["name", "png", "lottie", "priceStars"]) {
+        assert.equal(matches[0][key], canonical[key], item.id + ":" + id + ":" + key)
+      }
+    }
+  }
+})
+test("Matrix and Space Trash retain their full original themed collections", () => {
+  for (const [id, expected] of Object.entries({
+    matrix: ["mdoll","mbear","mring","matrix","mcl","mkey","mcookie","mtime","stars_300","diamond","dring","cup","rock","podarok","stars_15","stars_5"],
+    spacetrash: ["soska","froggo","box1","egg","metch","raketa","ufopoo","diamond","dring","cup","rock","podarok","stars_15","stars_5"],
+  })) {
+    assert.deepEqual(casesData[id].drops.map(d => d.id), expected)
+  }
+  assert.ok(casesData.darkenergy.drops.every(d => !d.lottie?.includes("darkenegry")))
+})
